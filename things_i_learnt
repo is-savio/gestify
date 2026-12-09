@@ -1,0 +1,30 @@
+we have mediapipes model to identify the hadn and landmarks 
+we will train our model to understand the hand motion predict what type of motion it is
+.task contains the neural network archi and wights mediapipe has the code and the functions to run it 
+--curl comamnd allows a user to transfer data from a network server using url
+
+
+Webcam → Python (OpenCV reads frames) → MediaPipe → classifier
+            │
+            ├─► draws landmarks on the frame, streams it to the browser as video (MJPEG)
+            └─► FastAPI sends results (gesture, confidence, track info) as JSON
+                                │
+                             Browser: just displays the video + results + buttons
+           |
+           |
+           |
+    a layout of our model
+-mediapipes handness model expects mirror input(as its what it has been trained upon)
+-detect for video has timestamps to check to previous images because if a hand is already tracked it just runs the landmoark model else it does the full detection again(min_tracking_confidence parameter helps in this)
+phase 2
+normalisation
+![alt text](image.png)
+
+palm size preferred for normalizatio because it stays constant unlike the maximum length ehih extend from writ to fingertip and whe curling u can get shorter size
+Why not divide by the maximum distance in the hand? The maximum distance is usually wrist to some fingertip, and it changes when you curl or extend fingers. A fist has a small maximum and an open palm a large one. Dividing by it would make the two shapes look more similar, erasing the information we want. The palm length stays constant across gestures.
+
+we leave one session for test and use toehrs for training
+extra info: can use this virtual env for other prokets
+-the svm class usually doesnt provide probabaloity per class 
+
+with z more test for all 3 models accuracy(when the sessions were 3)
