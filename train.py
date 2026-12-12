@@ -58,20 +58,19 @@ def compare():
           res.groupby(["model", "features"])["test_acc"].mean().round(3))
 
 
-def detail(name, use_z):
-    """Confusion matrix and per-class report, train on first session, test on the next."""
-    sessions = sorted(df["session"].unique())
+def detail(name, use_z, test_s):
+    """Train on all other sessions, test on test_s."""
     cols = get_cols(use_z)
-    train = df[df["session"] == sessions[0]]
-    test = df[df["session"] == sessions[1]]
+    train = df[df["session"] != test_s]
+    test = df[df["session"] == test_s]
     model = make_models()[name]
     model.fit(train[cols], train["label"])
     pred = model.predict(test[cols])
     labels = sorted(df["label"].unique())
-    print(f"\n{name}, use_z={use_z}: train={sessions[0]} test={sessions[1]}")
+    print(f"\n{name}, use_z={use_z}: test session = {test_s}")
     print(classification_report(test["label"], pred, digits=3))
     print("labels:", labels)
-    print(confusion_matrix(test["label"], pred, labels=labels))   # rows=true, cols=predicted
+    print(confusion_matrix(test["label"], pred, labels=labels))
 
 
 def save(name, use_z):
@@ -89,10 +88,11 @@ if __name__ == "__main__":
     p.add_argument("--detail", choices=["RandomForest", "SVM", "MLP"])
     p.add_argument("--save", choices=["RandomForest", "SVM", "MLP"])
     p.add_argument("--use_z", action="store_true")
+    p.add_argument("--test_session", default="s3")
     a = p.parse_args()
 
     if a.detail:
-        detail(a.detail, a.use_z)
+        detail(a.detail, a.use_z, a.test_session)
     elif a.save:
         save(a.save, a.use_z)
     else:

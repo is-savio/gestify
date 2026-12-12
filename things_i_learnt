@@ -28,3 +28,7 @@ extra info: can use this virtual env for other prokets
 -the svm class usually doesnt provide probabaloity per class 
 
 with z more test for all 3 models accuracy(when the sessions were 3)
+
+
+since pinch and none were getting mixed we added one more data session with hard negatives
+lets do iterative improvement lets continue with threshold rule on top of classifier and contineu with dev process

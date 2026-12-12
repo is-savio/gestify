@@ -8,7 +8,7 @@ from mediapipe.tasks.python import vision
 
 MODEL_PATH = str(Path(__file__).parent / "hand_landmarker.task")
 
-
+FLIP= False
 class HandTracker:
     """Wraps MediaPipe HandLandmarker. Call process(bgr_frame) -> list of 21 landmarks or None."""
 
@@ -39,3 +39,11 @@ class HandTracker:
 
     def close(self):
         self.landmarker.close()
+
+def read_frame(cap):
+    ok, frame = cap.read()
+    if not ok:
+        return None
+    if FLIP:
+        frame = cv2.flip(frame, 1)
+    return frame
