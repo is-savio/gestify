@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gestify</title>
+<style>
+  body { font-family: system-ui, sans-serif; background:#121212; color:#eee; margin:0; padding:20px; }
+  .wrap { max-width: 1000px; margin: auto; display:grid; grid-template-columns: 2fr 1fr; gap:20px; }
+  .card { background:#1e1e1e; border-radius:12px; padding:16px; }
+  #video { width:100%; border-radius:8px; background:#000; min-height:240px; }
+  button { background:#1db954; color:#000; border:0; padding:8px 14px; border-radius:20px;
+           font-weight:600; cursor:pointer; margin:3px; }
+  button.alt { background:#333; color:#eee; }
+  .big { font-size:1.6rem; font-weight:700; }
+  .muted { color:#999; font-size:.9rem; }
+  .bar { height:8px; background:#333; border-radius:4px; overflow:hidden; }
+  .bar > div { height:100%; background:#1db954; width:0; }
+  img.cover { width:64px; height:64px; border-radius:6px; vertical-align:middle; margin-right:10px; }
+  .legend td { padding:2px 8px 2px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <button id="camBtn">Start camera</button>
+    <button class="alt" onclick="location='/login'">Connect Spotify</button>
+    <img id="video" alt="camera off">
+    <div class="muted" id="handInfo"></div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="muted">Gesture (per frame)</div>
+      <div class="big" id="gesture">-</div>
+      <div class="bar"><div id="confBar"></div></div>
+      <p class="muted">Last event: <b id="event">-</b></p>
+      <p class="muted">Last action: <span id="action">-</span></p>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <div class="muted">Now playing</div>
+      <div id="np">Not connected</div>
+      <div style="margin-top:10px">
+        <button class="alt" onclick="ctl('previous')">⏮</button>
+        <button onclick="ctl('play_pause')">⏯</button>
+        <button class="alt" onclick="ctl('next')">⏭</button>
+        <button class="alt" onclick="ctl('like')">♥</button>
+        <button class="alt" onclick="ctl('mute_toggle')">🔇</button>
+      </div>
+      <div class="muted" id="ctlMsg"></div>
+    </div>
+
+    <div class="card muted legend" style="margin-top:20px">
+      <table>
+        <tr><td>Open palm</td><td>play / pause</td></tr>
+        <tr><td>Thumbs up</td><td>like</td></tr>
+        <tr><td>Two fingers</td><td>next</td></tr>
+        <tr><td>Swipe left</td><td>previous</td></tr>
+        <tr><td>Pinch</td><td>mute / unmute</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let running = false;
+
+async function post(url, body) {
+  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json"},
+                              body: JSON.stringify(body || {})});
+  return r.json();
+}
+
+$("camBtn").onclick = async () => {
+  const res = await post(running ? "/camera/stop" : "/camera/start");
+  setRunning(res.running);
+};
+
+function setRunning(r) {
+  if (r === running) return;
+  running = r;
+  $("camBtn").textContent = r ? "Stop camera" : "Start camera";
+  $("video").src = r ? "/video?t=" + Date.now() : "";   // empty src closes the stream
+}
+
+async function ctl(action) {
+  const res = await post("/control", {action});
+  $("ctlMsg").textContent = res.message || res.detail || "";
+  refreshNowPlaying();
+}
+
+async function refreshState() {
+  try {
+    const s = await (await fetch("/state")).json();
+    setRunning(s.running);
+    $("gesture").textContent = s.running ? (s.candidate || "none") : "-";
+    $("confBar").style.width = Math.round((s.confidence || 0) * 100) + "%";
+    $("event").textContent = s.last_event || "-";
+    $("action").textContent = s.last_action || "-";
+    $("handInfo").textContent = s.running ? (s.hand ? "hand detected" : "no hand") : "camera off";
+  } catch (e) { /* server restarting: ignore */ }
+}
+
+async function refreshNowPlaying() {
+  try {
+    const n = await (await fetch("/now-playing")).json();
+    if (!n.logged_in) { $("np").textContent = "Not connected: click Connect Spotify"; return; }
+    if (n.error) { $("np").textContent = n.error; return; }
+    if (!n.title) { $("np").textContent = "Nothing playing (open Spotify and press play)"; return; }
+    $("np").innerHTML =
+      (n.image ? `<img class="cover" src="${n.image}">` : "") +
+      `<b>${n.title}</b><br><span class="muted">${n.artists} · ${n.is_playing ? "▶" : "⏸"}` +
+      (n.volume != null ? ` · vol ${n.volume}%` : "") + `</span>`;
+  } catch (e) {}
+}
+
+setInterval(refreshState, 300);
+setInterval(refreshNowPlaying, 3000);
+refreshState(); refreshNowPlaying();
+</script>
+</body>
+</html>

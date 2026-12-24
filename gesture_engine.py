@@ -106,6 +106,28 @@ class GestureEngine:
         self.swipe = SwipeDetector()
         self.lock_until = 0.0
 
+    def classify(self, hand, w, h):
+        """Stateless: landmarks -> per-frame prediction. No smoothing, no events."""
+        vec = normalize_landmarks(hand, w, h, use_z=self.use_z)
+        if np.abs(vec).max() > GLITCH_LIMIT:
+            return {"raw": "none", "confidence": 0.0, "candidate": "none",
+                    "pinch_dist": None, "probs": {}, "reason": "glitch"}
+
+        proba = self.model.predict_proba(pd.DataFrame([vec], columns=self.columns))[0]
+        i = int(np.argmax(proba))
+        raw, conf = self.classes[i], float(proba[i])
+        pd_ = self._pinch_dist(vec)
+
+        candidate, reason = raw, ""
+        if conf < CONF.get(raw, DEFAULT_CONF):
+            candidate, reason = "none", "low_conf"
+        elif raw == "pinch" and pd_ >= PINCH_T:
+            candidate, reason = "none", "pinch_dist"
+
+        return {"raw": raw, "confidence": conf, "candidate": candidate, "pinch_dist": pd_,
+                "probs": {c: round(float(p), 3) for c, p in zip(self.classes, proba)},
+                "reason": reason}
+
     def _pinch_dist(self, vec):
         s = self.stride
         return float(np.hypot(vec[4 * s] - vec[8 * s], vec[4 * s + 1] - vec[8 * s + 1]))
