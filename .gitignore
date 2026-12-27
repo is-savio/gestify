@@ -1,0 +1,6 @@
+__pycache__/
+.env
+tokens.json
+pinch_analysis.py
+things_i_learnt.md
+venv/
