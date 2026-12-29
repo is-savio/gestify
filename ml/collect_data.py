@@ -1,12 +1,12 @@
 import argparse
 import csv
 from collections import Counter
-from pathlib import Path
 
 import cv2
 
-from features import normalize_landmarks
-from hand_tracker import HandTracker
+from app.config import DATASET_CSV
+from app.features import normalize_landmarks
+from app.hand_tracker import HandTracker
 
 LABELS = {
     ord("1"): "open_palm",
@@ -15,7 +15,7 @@ LABELS = {
     ord("4"): "pinch",
     ord("5"): "none",
 }
-CSV_PATH = Path(__file__).parent / "dataset.csv"
+CSV_PATH = DATASET_CSV
 N_FEATURES = 63  # 21 landmarks * (x, y, z)
 
 

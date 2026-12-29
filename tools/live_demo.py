@@ -1,7 +1,7 @@
 import cv2
 
-from gesture_engine import GestureEngine, N_FRAMES
-from hand_tracker import HandTracker, read_frame
+from app.gesture_engine import GestureEngine, N_FRAMES
+from app.hand_tracker import HandTracker, read_frame
 
 tracker = HandTracker()
 engine = GestureEngine()

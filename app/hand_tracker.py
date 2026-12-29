@@ -1,12 +1,13 @@
 import time
-from pathlib import Path
 
 import cv2
 import mediapipe as mp
 from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision
 
-MODEL_PATH = str(Path(__file__).parent / "hand_landmarker.task")
+from app.config import HAND_MODEL
+
+MODEL_PATH = str(HAND_MODEL)
 
 FLIP= False
 class HandTracker:

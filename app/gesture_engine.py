@@ -1,14 +1,14 @@
 import time
 from collections import deque,Counter
-from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
 
-from features import normalize_landmarks
+from app.config import GESTURE_MODEL
+from app.features import normalize_landmarks
 
-MODEL_FILE = Path(__file__).parent / "gesture_model.joblib"
+MODEL_FILE = GESTURE_MODEL
 
 PINCH_T = 0.28                      # your chosen threshold (palm lengths)
 CONF = {"open_palm": 0.60, "thumbs_up": 0.60, "two_fingers": 0.60, "pinch": 0.60}

@@ -1,15 +1,15 @@
 import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, RedirectResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
-from camera_worker import CameraWorker
-from gesture_engine import GestureEngine
-from spotify_client import Spotify, SpotifyError
+from app.camera_worker import CameraWorker
+from app.config import STATIC_DIR
+from app.gesture_engine import GestureEngine
+from app.spotify_client import Spotify, SpotifyError
 
 engine = GestureEngine()
 spotify = Spotify()
@@ -157,4 +157,4 @@ def now_playing():
 
 @app.get("/")
 def index():
-    return FileResponse(Path(__file__).parent / "index.html")
+    return FileResponse(STATIC_DIR / "index.html")

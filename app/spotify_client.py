@@ -3,13 +3,14 @@ import os
 import secrets
 import threading
 import time
-from pathlib import Path
 from urllib.parse import urlencode
 
 import requests
 from dotenv import load_dotenv
 
-load_dotenv()
+from app.config import ENV_FILE, TOKEN_FILE
+
+load_dotenv(ENV_FILE)
 CLIENT_ID = os.getenv("SPOTIFY_CLIENT_ID")
 CLIENT_SECRET = os.getenv("SPOTIFY_CLIENT_SECRET")
 REDIRECT_URI = os.getenv("SPOTIFY_REDIRECT_URI", "http://127.0.0.1:8000/callback")
@@ -18,7 +19,6 @@ SCOPES = ("user-read-playback-state user-modify-playback-state "
 AUTH_URL = "https://accounts.spotify.com/authorize"
 TOKEN_URL = "https://accounts.spotify.com/api/token"
 API = "https://api.spotify.com/v1"
-TOKEN_FILE = Path(__file__).parent / "tokens.json"
 
 
 class SpotifyError(Exception):

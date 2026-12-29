@@ -1,7 +1,9 @@
 import numpy as np
 import pandas as pd
 
-df = pd.read_csv("dataset.csv")
+from app.config import DATASET_CSV
+
+df = pd.read_csv(DATASET_CSV)
 
 def pinch_dist(row):
     # columns are x0,y0,z0,x1,y1,z1,... ; data is already wrist-relative and scaled by hand size

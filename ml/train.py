@@ -1,5 +1,4 @@
 import argparse
-from pathlib import Path
 
 import joblib
 import pandas as pd
@@ -10,7 +9,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-DATA = Path(__file__).parent / "dataset.csv"
+from app.config import DATASET_CSV, GESTURE_MODEL
+
+DATA = DATASET_CSV
 
 df = pd.read_csv(DATA)
 ALL_COLS = [c for c in df.columns if c not in ("label", "session")]   # 63 columns
@@ -78,9 +79,8 @@ def save(name, use_z):
     cols = get_cols(use_z)
     model = make_models()[name]
     model.fit(df[cols], df["label"])
-    out = Path(__file__).parent / "gesture_model.joblib"
-    joblib.dump({"model": model, "use_z": use_z, "classes": list(model.classes_)}, out)
-    print("saved", out, "| classes:", list(model.classes_))
+    joblib.dump({"model": model, "use_z": use_z, "classes": list(model.classes_)}, GESTURE_MODEL)
+    print("saved", GESTURE_MODEL, "| classes:", list(model.classes_))
 
 
 if __name__ == "__main__":

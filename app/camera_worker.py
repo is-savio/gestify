@@ -3,7 +3,7 @@ import time
 
 import cv2
 
-from hand_tracker import HandTracker, read_frame
+from app.hand_tracker import HandTracker, read_frame
 
 
 class CameraWorker:
